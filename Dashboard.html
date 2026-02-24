@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Lead Scoring Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .row {
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 6px;
+                       margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef;
+            border-radius: 6px;
+        }
+
+        .hot { color: green; font-weight: bold; }
+        .warm { color: orange; font-weight: bold; }
+        .cold { color: red; font-weight: bold; }
+
+        ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>AI Lead Scoring Dashboard</h2>
+
+    <div class="row">
+        <label>Demo Requested</label>
+        <select id="demo">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <label>Registered</label>
+        <select id="register">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <label>Enquiry Channel</label>
+        <select id="channel">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="call">Call</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <label>Compared Pricing</label>
+        <select id="price">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <label>Lead Source</label>
+        <select id="source">
+            <option value="event">Event</option>
+            <option value="call">Call</option>
+            <option value="referral">Referral</option>
+        </select>
+    </div>
+
+    <button onclick="calculateScore()">Calculate Lead Score</button>
+
+    <div class="result" id="output" style="display:none;">
+        <h3>Lead Score: <span id="score"></span> / 100</h3>
+        <p><strong>Lead Type:</strong> <span id="leadType"></span></p>
+
+        <p><strong>Explanation:</strong></p>
+        <ul id="reasons"></ul>
+
+        <p><strong>Next Best Action:</strong> <span id="action"></span></p>
+    </div>
+</div>
+
+<script>
+function calculateScore() {
+    let score = 0;
+    let reasons = [];
+
+    // Demo Requested
+    if (document.getElementById("demo").value == "1") {
+        score += 30;
+        reasons.push("Demo requested indicates strong buying intent (+30)");
+    }
+
+    // Registration
+    if (document.getElementById("register").value == "1") {
+        score += 15;
+        reasons.push("User registered on platform (+15)");
+    }
+
+    // Enquiry Channel
+    let channel = document.getElementById("channel").value;
+    if (channel === "call") {
+        score += 15;
+        reasons.push("Direct phone enquiry shows high intent (+15)");
+    } else {
+        score += 10;
+        reasons.push("WhatsApp enquiry shows interest (+10)");
+    }
+
+    // Pricing Comparison
+    if (document.getElementById("price").value == "1") {
+        score += 10;
+        reasons.push("Compared pricing with market (+10)");
+    }
+
+    // Lead Source
+    let source = document.getElementById("source").value;
+    if (source === "referral") {
+        score += 20;
+        reasons.push("Referral lead is highly trusted (+20)");
+    } else if (source === "event") {
+        score += 10;
+        reasons.push("Event-generated lead (+10)");
+    } else {
+        score += 10;
+        reasons.push("Inbound call lead (+10)");
+    }
+
+    // Cap score
+    if (score > 100) score = 100;
+
+    // Lead Type & Action
+    let leadType = "";
+    let action = "";
+    let leadClass = "";
+
+    if (score >= 80) {
+        leadType = "🔥 Hot Lead";
+        action = "Assign to senior sales executive and close immediately";
+        leadClass = "hot";
+    } else if (score >= 50) {
+        leadType = "🌤 Warm Lead";
+        action = "Schedule follow-up call or demo";
+        leadClass = "warm";
+    } else {
+        leadType = "❄ Cold Lead";
+        action = "Add to nurture campaign with emails";
+        leadClass = "cold";
+    }
+
+    // Display Output
+    document.getElementById("score").innerText = score;
+    document.getElementById("leadType").innerText = leadType;
+    document.getElementById("leadType").className = leadClass;
+    document.getElementById("action").innerText = action;
+
+    let reasonsList = document.getElementById("reasons");
+    reasonsList.innerHTML = "";
+    reasons.forEach(reason => {
+        let li = document.createElement("li");
+        li.innerText = reason;
+        reasonsList.appendChild(li);
+    });
+
+    document.getElementById("output").style.display = "block";
+}
+</script>
+
+</body>
+</html>
